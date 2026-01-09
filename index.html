@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IB Computer Science SL - Interactive Review</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00467f 0%, #a5cc82 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #00467f;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .topic-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .topic-btn {
+            background: #00467f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .topic-btn:hover {
+            background: #a5cc82;
+            transform: translateY(-2px);
+        }
+
+        .topic-btn.active {
+            background: #a5cc82;
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 70, 127, 0.2);
+            border-color: #00467f;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #00467f;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .question-text {
+            font-size: 1.15em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border-left: 3px solid #00467f;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #00467f;
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #00467f;
+            font-weight: bold;
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #00467f;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 12px;
+            font-weight: bold;
+        }
+
+        .option.correct .option-letter {
+            background: #4caf50;
+        }
+
+        .option.incorrect .option-letter {
+            background: #f44336;
+        }
+
+        .check-button {
+            background: #00467f;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto;
+        }
+
+        .check-button:hover {
+            background: #a5cc82;
+            transform: translateY(-2px);
+        }
+
+        .check-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation-header {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            text-align: center;
+            margin: 30px 0;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .score-display {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .reset-button {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        .reset-button:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        tr:first-child {
+            background: #f0f0f0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>IB Computer Science SL - Interactive Review</h1>
+        <p class="subtitle">Test your knowledge across Computer Architecture, Systems, and Databases</p>
+
+        <div class="topic-selector">
+            <button class="topic-btn active" onclick="filterTopic('all')">All Questions</button>
+            <button class="topic-btn" onclick="filterTopic('architecture')">Computer Architecture</button>
+            <button class="topic-btn" onclick="filterTopic('memory')">Memory & Storage</button>
+            <button class="topic-btn" onclick="filterTopic('logic')">Logic & Number Systems</button>
+            <button class="topic-btn" onclick="filterTopic('systems')">Operating Systems & Cloud</button>
+            <button class="topic-btn" onclick="filterTopic('databases')">Databases & SQL</button>
+        </div>
+
+        <div id="score" class="score-display hidden">
+            Score: <span id="score-value">0</span> / <span id="total-questions">0</span>
+        </div>
+
+        <div id="questions-container">
+            <!-- Questions will be generated here -->
+        </div>
+
+        <div class="progress">
+            <button class="reset-button" onclick="resetQuiz()">Reset All Answers</button>
+            <button class="reset-button" onclick="showScore()">Show Score</button>
+        </div>
+
+        <div class="footer">
+            IB Computer Science Standard Level | Paper 1 Review
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                topic: 'architecture',
+                question: 'Which CPU component performs arithmetic and logical operations?',
+                options: [
+                    'Control Unit (CU)',
+                    'Arithmetic Logic Unit (ALU)',
+                    'Program Counter (PC)',
+                    'Memory Data Register (MDR)'
+                ],
+                correct: 1,
+                explanation: 'The ALU (Arithmetic Logic Unit) performs all arithmetic (addition, subtraction, etc.) and logical operations (AND, OR, NOT, etc.). The Control Unit directs operations but doesn\'t perform calculations.'
+            },
+            {
+                id: 2,
+                topic: 'memory',
+                question: 'Which statement about ROM (Read-Only Memory) is correct?',
+                options: [
+                    'ROM is volatile and loses data when powered off',
+                    'ROM stores data permanently and retains it without power',
+                    'ROM is faster than cache memory',
+                    'ROM is used for temporary storage during processing'
+                ],
+                correct: 1,
+                explanation: 'ROM is non-volatile memory that stores data permanently, even when power is removed. It commonly stores firmware and boot instructions. RAM is volatile (loses data), not ROM.'
+            },
+            {
+                id: 3,
+                topic: 'logic',
+                question: 'What is the output of an OR gate when both inputs are 0?',
+                options: [
+                    '1',
+                    '0',
+                    'Undefined',
+                    'Depends on previous state'
+                ],
+                correct: 1,
+                explanation: 'An OR gate outputs 1 if AT LEAST ONE input is 1. When both inputs are 0, the output is 0. Truth table: (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→1'
+            },
+            {
+                id: 4,
+                topic: 'logic',
+                question: 'What is the decimal equivalent of binary 1101?',
+                options: [
+                    '11',
+                    '12',
+                    '13',
+                    '14'
+                ],
+                correct: 2,
+                explanation: '1101 in binary = (1×8) + (1×4) + (0×2) + (1×1) = 8 + 4 + 0 + 1 = 13 in decimal. Each position represents a power of 2: 2³, 2², 2¹, 2⁰.'
+            },
+            {
+                id: 5,
+                topic: 'logic',
+                question: 'Which number system is base 16?',
+                options: [
+                    'Binary',
+                    'Decimal',
+                    'Octal',
+                    'Hexadecimal'
+                ],
+                correct: 3,
+                explanation: 'Hexadecimal is base 16, using digits 0-9 and letters A-F (A=10, B=11, C=12, D=13, E=14, F=15). It\'s commonly used in computing because 4 binary digits equal exactly 1 hex digit.'
+            },
+            {
+                id: 6,
+                topic: 'memory',
+                question: 'Virtual memory extends RAM by using which resource?',
+                options: [
+                    'CPU registers',
+                    'Cache memory',
+                    'Hard disk/SSD storage',
+                    'ROM'
+                ],
+                correct: 2,
+                explanation: 'Virtual memory uses part of the hard disk or SSD as an extension of RAM when physical RAM is full. This is slower than RAM but allows running more programs simultaneously. Called "paging" or "swap space".'
+            },
+            {
+                id: 7,
+                topic: 'architecture',
+                question: 'What is the correct order of the fetch-decode-execute cycle?',
+                options: [
+                    'Execute → Decode → Fetch',
+                    'Decode → Execute → Fetch',
+                    'Fetch → Decode → Execute',
+                    'Fetch → Execute → Decode'
+                ],
+                correct: 2,
+                explanation: 'The CPU cycle is always: 1) FETCH instruction from memory, 2) DECODE the instruction to understand what to do, 3) EXECUTE the instruction. This repeats continuously.'
+            },
+            {
+                id: 8,
+                topic: 'systems',
+                question: 'Which OS function decides which process gets CPU time next?',
+                options: [
+                    'File management',
+                    'Memory management',
+                    'Process scheduling',
+                    'Device driver control'
+                ],
+                correct: 2,
+                explanation: 'Process scheduling (also called CPU scheduling) determines which process runs next and for how long. Common algorithms include Round Robin, First-Come-First-Served, and Priority Scheduling.'
+            },
+            {
+                id: 9,
+                topic: 'systems',
+                question: 'SaaS (Software as a Service) provides:',
+                options: [
+                    'Physical hardware resources to users',
+                    'Software applications over the internet',
+                    'Development tools only',
+                    'Operating system licenses'
+                ],
+                correct: 1,
+                explanation: 'SaaS delivers complete software applications over the internet (e.g., Gmail, Google Docs, Salesforce). Users don\'t install or maintain software locally. Compare to: PaaS (platform) and IaaS (infrastructure).'
+            },
+            {
+                id: 10,
+                topic: 'architecture',
+                question: 'Cache memory is used to:',
+                options: [
+                    'Store the operating system permanently',
+                    'Replace RAM entirely',
+                    'Reduce latency by storing frequently accessed data',
+                    'Store user files long-term'
+                ],
+                correct: 2,
+                explanation: 'Cache is very fast, small memory between CPU and RAM. It stores frequently used instructions/data to reduce time accessing slower RAM. Follows principle of locality: recently used data likely to be used again.'
+            },
+            {
+                id: 11,
+                topic: 'memory',
+                question: 'Which memory type is best for storing firmware?',
+                options: [
+                    'RAM',
+                    'ROM',
+                    'Cache',
+                    'Virtual memory'
+                ],
+                correct: 1,
+                explanation: 'ROM (Read-Only Memory) is ideal for firmware because it\'s non-volatile (retains data without power) and typically not modified during normal operation. BIOS/UEFI firmware is stored in ROM.'
+            },
+            {
+                id: 12,
+                topic: 'logic',
+                question: 'What does a NOT gate do?',
+                options: [
+                    'Outputs 1 when both inputs are 1',
+                    'Outputs 1 when either input is 1',
+                    'Inverts the input (0→1, 1→0)',
+                    'Outputs 1 only when inputs differ'
+                ],
+                correct: 2,
+                explanation: 'A NOT gate (inverter) has ONE input and ONE output. It simply inverts: if input is 0, output is 1; if input is 1, output is 0. It\'s the simplest logic gate.'
+            },
+            {
+                id: 13,
+                topic: 'databases',
+                question: 'In a relational database, what is a primary key?',
+                options: [
+                    'A field that can contain duplicate values',
+                    'A unique identifier for each record in a table',
+                    'A key that links multiple tables',
+                    'An optional field for sorting'
+                ],
+                correct: 1,
+                explanation: 'A primary key uniquely identifies each record (row) in a table. It must be unique and cannot be NULL. Examples: StudentID, ISBN, EmployeeNumber. Only one primary key per table.'
+            },
+            {
+                id: 14,
+                topic: 'databases',
+                question: 'What does SQL stand for?',
+                options: [
+                    'Standard Query Language',
+                    'Structured Query Language',
+                    'Simple Question Language',
+                    'System Quality Language'
+                ],
+                correct: 1,
+                explanation: 'SQL stands for Structured Query Language. It\'s the standard language for managing and querying relational databases. Common commands include SELECT, INSERT, UPDATE, DELETE, CREATE, DROP.'
+            },
+            {
+                id: 15,
+                topic: 'databases',
+                question: 'Which SQL command retrieves data from a database?',
+                options: [
+                    'GET',
+                    'RETRIEVE',
+                    'SELECT',
+                    'FETCH'
+                ],
+                correct: 2,
+                explanation: 'SELECT is used to query and retrieve data from database tables. Example: SELECT name, age FROM students WHERE grade > 80; The command can filter (WHERE), sort (ORDER BY), and limit results.'
+            },
+            {
+                id: 16,
+                topic: 'databases',
+                question: 'A foreign key is used to:',
+                options: [
+                    'Uniquely identify each record',
+                    'Link two tables together by referencing a primary key',
+                    'Encrypt sensitive data',
+                    'Speed up database queries'
+                ],
+                correct: 1,
+                explanation: 'A foreign key in one table references the primary key in another table, creating a relationship between them. Example: OrderID in Orders table is primary key; OrderID in OrderDetails table is foreign key.'
+            },
+            {
+                id: 17,
+                topic: 'systems',
+                question: 'Which cloud service model provides a development platform without managing underlying hardware?',
+                options: [
+                    'SaaS (Software as a Service)',
+                    'PaaS (Platform as a Service)',
+                    'IaaS (Infrastructure as a Service)',
+                    'DaaS (Desktop as a Service)'
+                ],
+                correct: 1,
+                explanation: 'PaaS provides a complete development platform (runtime, database, web server) without managing hardware or OS. Examples: Google App Engine, Heroku. Developers focus on code, not infrastructure.'
+            },
+            {
+                id: 18,
+                topic: 'architecture',
+                question: 'What is the purpose of the program counter (PC)?',
+                options: [
+                    'Counts how many programs are running',
+                    'Stores the address of the next instruction to execute',
+                    'Counts arithmetic operations',
+                    'Stores temporary calculation results'
+                ],
+                correct: 1,
+                explanation: 'The Program Counter (PC) holds the memory address of the next instruction to fetch. After each instruction, PC increments to point to the next instruction. For jumps/branches, PC is set to the target address.'
+            },
+            {
+                id: 19,
+                topic: 'memory',
+                question: 'You need fast temporary storage for currently running processes. Which do you use?',
+                options: [
+                    'Hard disk',
+                    'ROM',
+                    'RAM',
+                    'Cache'
+                ],
+                correct: 2,
+                explanation: 'RAM (Random Access Memory) is volatile memory used for active processes and data. It\'s much faster than hard disk storage but slower than cache. When you close programs, data in RAM is lost.'
+            },
+            {
+                id: 20,
+                topic: 'databases',
+                question: 'Which SQL clause filters results based on a condition?',
+                options: [
+                    'FROM',
+                    'WHERE',
+                    'ORDER BY',
+                    'GROUP BY'
+                ],
+                correct: 1,
+                explanation: 'WHERE filters rows based on conditions. Example: SELECT * FROM students WHERE age > 16; Returns only students older than 16. Can use AND, OR, NOT for complex conditions.'
+            },
+            {
+                id: 21,
+                topic: 'databases',
+                question: 'In database normalization, what is the purpose of First Normal Form (1NF)?',
+                options: [
+                    'Eliminate redundant data',
+                    'Ensure each field contains atomic (indivisible) values',
+                    'Remove transitive dependencies',
+                    'Create foreign key relationships'
+                ],
+                correct: 1,
+                explanation: '1NF requires: 1) Each field contains atomic values (no lists), 2) Each record is unique, 3) Each column has a unique name. Example: Instead of "Subjects: Math, Science" in one field, create separate records.'
+            },
+            {
+                id: 22,
+                topic: 'logic',
+                question: 'What is hexadecimal 2F in decimal?',
+                options: [
+                    '45',
+                    '47',
+                    '52',
+                    '31'
+                ],
+                correct: 1,
+                explanation: '2F in hex = (2 × 16¹) + (F × 16⁰) = (2 × 16) + (15 × 1) = 32 + 15 = 47 in decimal. Remember: F in hex represents 15.'
+            },
+            {
+                id: 23,
+                topic: 'architecture',
+                question: 'Which device is used for both input AND output?',
+                options: [
+                    'Keyboard',
+                    'Monitor',
+                    'Printer',
+                    'Touchscreen'
+                ],
+                correct: 3,
+                explanation: 'A touchscreen both receives input (touch gestures) and displays output (visual information). Other examples: headphones with mic, modems, network cards. Keyboard is input only; monitor/printer are output only.'
+            },
+            {
+                id: 24,
+                topic: 'systems',
+                question: 'What does the OS do during memory management?',
+                options: [
+                    'Only controls hardware interrupts',
+                    'Allocates and deallocates memory to processes',
+                    'Only manages CPU scheduling',
+                    'Only handles file operations'
+                ],
+                correct: 1,
+                explanation: 'OS memory management: 1) Allocates memory to processes, 2) Deallocates when done, 3) Prevents processes from accessing each other\'s memory, 4) Implements virtual memory, 5) Handles paging/segmentation.'
+            },
+            {
+                id: 25,
+                topic: 'databases',
+                question: 'What is data redundancy in databases?',
+                options: [
+                    'Having multiple backups',
+                    'Storing the same data in multiple places unnecessarily',
+                    'Having too many tables',
+                    'Using indexes for faster queries'
+                ],
+                correct: 1,
+                explanation: 'Data redundancy means duplicating data unnecessarily across tables. Problems: 1) Wastes storage, 2) Causes update anomalies (updating one place but not others), 3) Increases inconsistency risk. Normalization reduces redundancy.'
+            },
+            {
+                id: 26,
+                topic: 'databases',
+                question: 'Which SQL command adds a new record to a table?',
+                options: [
+                    'ADD',
+                    'INSERT',
+                    'CREATE',
+                    'UPDATE'
+                ],
+                correct: 1,
+                explanation: 'INSERT adds new records. Syntax: INSERT INTO table_name (column1, column2) VALUES (value1, value2); Example: INSERT INTO students (name, age) VALUES (\'Alice\', 16);'
+            },
+            {
+                id: 27,
+                topic: 'databases',
+                question: 'What does JOIN do in SQL?',
+                options: [
+                    'Combines columns from two tables',
+                    'Combines rows based on related columns',
+                    'Splits a table into multiple tables',
+                    'Deletes matching records'
+                ],
+                correct: 1,
+                explanation: 'JOIN combines rows from two or more tables based on a related column. Types: INNER JOIN (matching records only), LEFT JOIN (all from left + matches), RIGHT JOIN, FULL OUTER JOIN.'
+            },
+            {
+                id: 28,
+                topic: 'logic',
+                question: 'Binary 10110 equals which decimal number?',
+                options: [
+                    '20',
+                    '21',
+                    '22',
+                    '23'
+                ],
+                correct: 2,
+                explanation: '10110 = (1×16) + (0×8) + (1×4) + (1×2) + (0×1) = 16 + 0 + 4 + 2 + 0 = 22. Each position is a power of 2: 2⁴, 2³, 2², 2¹, 2⁰.'
+            },
+            {
+                id: 29,
+                topic: 'architecture',
+                question: 'What does GPU stand for and what is its primary purpose?',
+                options: [
+                    'General Processing Unit - handles all computations',
+                    'Graphics Processing Unit - specialized for rendering graphics and parallel tasks',
+                    'Global Processing Unit - manages network operations',
+                    'Game Processing Unit - only used for gaming'
+                ],
+                correct: 1,
+                explanation: 'GPU (Graphics Processing Unit) is specialized for parallel processing. Originally for rendering graphics, now also used for: machine learning, cryptocurrency mining, scientific simulations - any task benefiting from massive parallelism.'
+            },
+            {
+                id: 30,
+                topic: 'systems',
+                question: 'What is a device driver?',
+                options: [
+                    'Hardware that stores data',
+                    'Software that allows the OS to communicate with hardware',
+                    'A type of processor',
+                    'A network protocol'
+                ],
+                correct: 1,
+                explanation: 'Device drivers are software that translate OS commands into device-specific commands. Example: printer driver converts "print document" into commands specific to that printer model. Updated when hardware/OS changes.'
+            }
+        ];
+
+        let currentAnswers = {};
+        let currentFilter = 'all';
+
+        function initializeQuiz() {
+            renderQuestions();
+        }
+
+        function filterTopic(topic) {
+            currentFilter = topic;
+            
+            // Update active button
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderQuestions();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            const filteredQuestions = currentFilter === 'all' 
+                ? questions 
+                : questions.filter(q => q.topic === currentFilter);
+            
+            filteredQuestions.forEach((q, index) => {
+                const questionCard = createQuestionCard(q, index);
+                container.appendChild(questionCard);
+            });
+        }
+
+        function createQuestionCard(q, index) {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `question-${q.id}`;
+            
+            let html = `
+                <span class="question-number">Question ${q.id}</span>
+                <div class="question-text">${q.question}</div>
+                <div class="options" id="options-${q.id}">
+            `;
+            
+            q.options.forEach((option, i) => {
+                html += `
+                    <div class="option" onclick="selectOption(${q.id}, ${i})" id="option-${q.id}-${i}">
+                        <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+                        <span>${option}</span>
+                    </div>
+                `;
+            });
+            
+            html += `
+                </div>
+                <button class="check-button" onclick="checkAnswer(${q.id})" id="check-${q.id}">Check Answer</button>
+                <div class="explanation" id="explanation-${q.id}">
+                    <div class="explanation-header">Explanation:</div>
+                    <div>${q.explanation}</div>
+                </div>
+            `;
+            
+            card.innerHTML = html;
+            return card;
+        }
+
+        function selectOption(questionId, optionIndex) {
+            // Check if already answered
+            if (currentAnswers[questionId] !== undefined && 
+                currentAnswers[questionId].checked) {
+                return;
+            }
+            
+            // Clear previous selection
+            const question = questions.find(q => q.id === questionId);
+            for (let i = 0; i < question.options.length; i++) {
+                const opt = document.getElementById(`option-${questionId}-${i}`);
+                opt.classList.remove('selected');
+            }
+            
+            // Select new option
+            document.getElementById(`option-${questionId}-${optionIndex}`)
+                .classList.add('selected');
+            
+            currentAnswers[questionId] = {
+                selected: optionIndex,
+                checked: false
+            };
+        }
+
+        function checkAnswer(questionId) {
+            const answer = currentAnswers[questionId];
+            if (!answer || answer.selected === undefined) {
+                alert('Please select an answer first!');
+                return;
+            }
+            
+            if (answer.checked) {
+                return; // Already checked
+            }
+            
+            const question = questions.find(q => q.id === questionId);
+            const isCorrect = answer.selected === question.correct;
+            
+            // Mark as checked
+            currentAnswers[questionId].checked = true;
+            currentAnswers[questionId].correct = isCorrect;
+            
+            // Update UI
+            for (let i = 0; i < question.options.length; i++) {
+                const opt = document.getElementById(`option-${questionId}-${i}`);
+                opt.style.cursor = 'not-allowed';
+                
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                } else if (i === answer.selected) {
+                    opt.classList.add('incorrect');
+                }
+            }
+            
+            // Show explanation
+            document.getElementById(`explanation-${questionId}`).classList.add('show');
+            
+            // Disable check button
+            document.getElementById(`check-${questionId}`).disabled = true;
+            
+            // Update score if visible
+            if (!document.getElementById('score').classList.contains('hidden')) {
+                updateScore();
+            }
+        }
+
+        function showScore() {
+            const scoreDisplay = document.getElementById('score');
+            scoreDisplay.classList.remove('hidden');
+            updateScore();
+        }
+
+        function updateScore() {
+            const answered = Object.values(currentAnswers).filter(a => a.checked);
+            const correct = answered.filter(a => a.correct).length;
+            
+            document.getElementById('score-value').textContent = correct;
+            document.getElementById('total-questions').textContent = answered.length;
+        }
+
+        function resetQuiz() {
+            if (confirm('Are you sure you want to reset all answers?')) {
+                currentAnswers = {};
+                document.getElementById('score').classList.add('hidden');
+                renderQuestions();
+            }
+        }
+
+        // Initialize on load
+        window.onload = initializeQuiz;
+    </script>
+</body>
+</html>
+
